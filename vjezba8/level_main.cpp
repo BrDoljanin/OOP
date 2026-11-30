@@ -6,7 +6,7 @@
 #include <algorithm>
 using namespace std;
 // ovdje napisite klase
-class Enemy 
+class Enemy
 {
 protected:
 	string name;
@@ -25,30 +25,30 @@ public:
 
 	virtual int take_damage(int d)
 	{
-	
+
 		health -= d;
-		if( health < 0 )
+		if (health < 0)
 		{
-		
+
 			health = 0;
-		
+
 		}
 		return health;
-	
+
 	}
 
-	void print()
+	void print() const
 	{
-	
+
 		cout << name << " " << health << '\n';
-	
+
 	}
 
-	bool dead()
+	bool dead() const
 	{
-	
+
 		return health == 0;
-	
+
 	}
 };
 
@@ -62,34 +62,35 @@ public: Goblin() : Enemy("Goblin", 20) {}
 class Bat : public Enemy
 {
 
-	int hits = 1;
+	int hits = 0;
+
 public:
 
 	Bat() : Enemy("Bat", 15) {}
 
-	
-		int take_damage(int d)
+
+	int take_damage(int d)
+	{
+		hits++;
+
+		if (hits % 2 == 1)
 		{
-		
-			if (hits % 2 == 1)
-			{
-			
-				health -= d;
-				hits++;
 
-				cout << name << " " << health;
+			health -= d;
 
-			}
-			else
-			{
-			
-				cout << name << " izbjegne udarac \n";
-				hits++;
-			}
+			cout << name << " " << health;
 
-			return health;
 		}
-	
+		else
+		{
+
+			cout << name << " izbjegne udarac \n";
+			hits++;
+		}
+
+		return health;
+	}
+
 
 };
 class Ghost : public Enemy
@@ -97,11 +98,11 @@ class Ghost : public Enemy
 public:
 	Ghost() : Enemy("Ghost", 30) {}
 
-	int take_damage(int d) 
+	int take_damage(int d)
 	{
-	
+
 		health = health - (d / 2);
-	
+
 		return health;
 	}
 
@@ -116,110 +117,111 @@ public:
 
 	~Level()
 	{
-	
-		for(Enemy* e : enemies)
+
+		for (Enemy* e : enemies)
 		{
-		
+
 			delete e;
-		
+
 		}
-	
+
 	}
 
 	void add(Enemy* e)
 	{
-	
+
 		enemies.push_back(e);
-	
+
 	}
 
 	void explode(int d)
 	{
-	
-		for( Enemy* a : enemies)
+
+		for (Enemy* a : enemies)
 		{
-			
+
 			a->take_damage(d);
-		
+
 		}
-	
+
 	}
 
-	void print()
+	void print() const
 	{
-	
-		for(Enemy* a : enemies)
+
+		for (Enemy* a : enemies)
 		{
-		
+
 			a->print();
 
 		}
-	
+
 	}
 
 	void remove_dead()
 	{
-		
-		for (Enemy *a : enemies)
+
+		for (auto it = enemies.begin(); it != enemies.end(); )
 		{
-
-			if (a->dead())
+			if ((*it)->dead())
 			{
-
-				enemies.erase(enemies.begin(), enemies.begin());
-
+				delete* it;
+				it = enemies.erase(it);
+			}
+			else
+			{
+				++it;
 			}
 		}
-	
 	}
-	
+
 	size_t size() const
 	{
-	
+
 		return enemies.size();
 
 	}
 };
 int main()
 {
-    Level cave;
-    cave.add(new Goblin);            // od sada je cave vlasnik neprijatelja
-    cave.add(new Bat);
-    cave.add(new Ghost);
-    cave.add(new Goblin);
-    std::cout << cave.size() << '\n';
+	Level cave;
+	cave.add(new Goblin);            // od sada je cave vlasnik neprijatelja
+	cave.add(new Bat);
+	cave.add(new Ghost);
+	cave.add(new Goblin);
+	std::cout << cave.size() << '\n';
 
-    cave.explode(10);                // bomba pogodi sve neprijatelje
-    cave.print();
-    std::cout << "---\n";
-    cave.explode(10);
-    cave.print();
-    std::cout << "---\n";
-    cave.remove_dead();
-    std::cout << cave.size() << '\n';
-    std::cout << "--- kraj ---\n";
-    return 0;                        // destruktor klase Level brise preostale neprijatelje
+	cave.explode(10);                // bomba pogodi sve neprijatelje
+	cave.print();
+	std::cout << "---\n";
+	cave.explode(10);
+	cave.print();
+	std::cout << "---\n";
+	cave.remove_dead();
+	std::cout << cave.size() << '\n';
+	std::cout << "--- kraj ---\n";
+	return 0;                        // destruktor klase Level brise preostale neprijatelje
 }
 
 /*
 Ocekivani ispis:
 
-    4
-    Goblin 10
-    Bat 5
-    Ghost 25
-    Goblin 10
-    ---
-    Bat izbjegne udarac
-    Goblin 0
-    Bat 5
-    Ghost 20
-    Goblin 0
-    ---
-    Goblin nestaje
-    Goblin nestaje
-    2
-    --- kraj ---
-    Bat nestaje
-    Ghost nestaje
+	4
+	Goblin 10
+	Bat 5
+	Ghost 25
+	Goblin 10
+	---
+	Bat izbjegne udarac
+	Goblin 0
+	Bat 5
+	Ghost 20
+	Goblin 0
+	---
+	Goblin nestaje
+	Goblin nestaje
+	2
+	--- kraj ---
+	Bat nestaje
+	Ghost nestaje
 */
