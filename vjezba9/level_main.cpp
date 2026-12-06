@@ -76,19 +76,25 @@ public:
 	{
 		hits++;
 
-		if (hits % 2 == 1)
+		if (hits % 2 == 0)
 		{
 
 			health -= d;
 
-			cout << name << " " << health;
+			cout << name << " " << health << '\n';
 
 		}
 		else
 		{
 
 			cout << name << " izbjegne udarac \n";
-			hits++;
+			
+		}
+		if (health < 0)
+		{
+
+			health = 0;
+
 		}
 
 		return health;
@@ -105,13 +111,18 @@ public:
 	{
 
 		health = health - (d / 2);
+		if (health < 0)
+		{
 
+			health = 0;
+
+		}
 		return health;
 	}
 
 };
 
-class Level 
+class Level
 {
 
 	vector<unique_ptr<Enemy>> enemies;
@@ -121,9 +132,9 @@ public:
 
 	void add(unique_ptr<Enemy> e)
 	{
-	
+
 		enemies.push_back(move(e));
-	
+
 	}
 
 
@@ -142,7 +153,7 @@ public:
 
 	void explode(int d)
 	{
-	
+
 		for (const auto& a : enemies)
 		{
 
@@ -151,15 +162,15 @@ public:
 		}
 
 		enemies.erase(
-		
-			remove_if(enemies.begin(), enemies.end(), [](const auto &e) 
-		{
-		
-			return e->dead();
-		
-		})),
-			enemies.end();
-	
+
+			remove_if(enemies.begin(), enemies.end(), [](const auto& e)
+				{
+
+					return e->dead();
+
+				}),
+			enemies.end());
+
 	}
 };
 
@@ -169,6 +180,7 @@ unique_ptr<Enemy> spawn(const string& name)
 	if (name == "goblin") { return make_unique<Goblin>(); }
 	if (name == "bat") { return make_unique<Bat>(); }
 	if (name == "ghost") { return make_unique<Ghost>(); }
+	throw invalid_argument("nepoznat neprijatelj: " + name);
 
 }
 
