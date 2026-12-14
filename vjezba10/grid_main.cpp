@@ -58,7 +58,7 @@ public:
     
     }
 
-    const T& at(int r, int c) const
+    const T& at(int r, int c)
     {
 
         if (!contains(r, c))
